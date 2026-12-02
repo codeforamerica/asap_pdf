@@ -18,7 +18,6 @@ gem "tzinfo-data", platforms: %i[windows jruby]
 
 gem "bootsnap", require: false
 
-gem "view_component", "~> 4.25"
 gem "kaminari", "~> 1.3"
 
 gem "devise", "~> 5.0"
