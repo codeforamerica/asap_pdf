@@ -43,7 +43,7 @@ RUN apt-get update -qq && \
   rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
 # DHI Debian images report ID=dhi (ID_LIKE=debian) since
-# https://github.com/docker-hardened-images/catalog/commit/f198f41. Amazon
+# https://github.com/docker-hardened-images/catalog/commit/7a65912. Amazon
 # Inspector doesn't recognize that ID and skips OS package scanning, so report
 # the distro as Debian. /etc/os-release is normally a symlink to
 # /usr/lib/os-release; --follow-symlinks edits the target instead of replacing
