@@ -42,6 +42,17 @@ RUN apt-get update -qq && \
   apt-get install --no-install-recommends -y ca-certificates libjemalloc2 && \
   rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
+# DHI Debian images report ID=dhi (ID_LIKE=debian) since
+# https://github.com/docker-hardened-images/catalog/commit/7a65912. Amazon
+# Inspector doesn't recognize that ID and skips OS package scanning, so report
+# the distro as Debian. /etc/os-release is normally a symlink to
+# /usr/lib/os-release; --follow-symlinks edits the target instead of replacing
+# the link, and the loop covers the case where they're separate files.
+RUN for f in /etc/os-release /usr/lib/os-release; do \
+    if [ -e "$f" ]; then sed -i --follow-symlinks 's/^ID=.*/ID=debian/' "$f"; fi; \
+  done && \
+  grep -qx 'ID=debian' /etc/os-release
+
 # Set production environment
 ENV RAILS_ENV="production" \
   BUNDLE_DEPLOYMENT="1" \
