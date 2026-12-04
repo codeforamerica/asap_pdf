@@ -28,6 +28,9 @@ FROM dhi.io/node:$NODE_VERSION-dev AS node
 
 FROM dhi.io/ruby:$RUBY_VERSION-dev AS base
 
+# WORKAROUND: overwrite ID env var from "dhi" to "debian" to restore Amazon Inspector scans
+ENV ID="debian"
+
 # Rails app lives here
 WORKDIR /rails
 
