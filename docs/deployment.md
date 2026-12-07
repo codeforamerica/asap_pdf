@@ -34,6 +34,8 @@ Navigate to either:
 ### 5. Build Images
 After infrastructure is ready, container images need to be built and uploaded to AWS (done manually or through GitHub Actions).
 
+The Rails app image is built on Docker Hardened Images, which aren't public. To build it locally, run `docker login dhi.io` with Docker Hub credentials first. See [Hardened Container Image](hardened-container-image.md).
+
 ## GitHub Actions Deployment
 
 After setting up your AWS infrastructure, you can deploy automatically using GitHub Actions.
@@ -52,10 +54,19 @@ Set these variables in your GitHub repository settings for each environment:
 | AWS_REGION | AWS region for deployment | us-east-1 |
 | AWS_ROLE_ARN | ARN of your GitHub AWS IAM role | arn:aws:iam::123456789:role/github-actions |
 | ECR_REPOSITORY_LAMBDA_DOCUMENT_INFERENCE | ECR repo for document inference Lambda | asap-pdf-lambda-document-inference-staging |
-| ECR_REPOSITORY_RAILS_APP | ECR repo for the Rails application | asap-pdf-staging-app |
 | ECS_CLUSTER | ECS cluster name | asap-pdf-staging-app |
 | ECS_SERVICE | ECS service name | asap-pdf-staging-app |
 | FUNCTION_NAME_LAMBDA_DOCUMENT_INFERENCE | Document inference Lambda function name | asap-pdf-document-inference-staging |
+
+The Rails app's ECR repository isn't a variable. The `build_app` job derives it from the environment as `asap-pdf-<environment>-app`.
+
+### Required Secrets
+
+| Name | Where | Description |
+|------|-------|-------------|
+| AWS_ROLE_ARN | Environment secret, in each environment | Same value as the `AWS_ROLE_ARN` variable. The shared build workflow reads the role from secrets, not variables. |
+| DOCKER_HUB_USERNAME | Organization secret, shared with this repository | Docker Hub user for pulling Docker Hardened Images from `dhi.io` |
+| DOCKER_HUB_READONLY_TOKEN | Organization secret, shared with this repository | Read-only Docker Hub token for the same user |
 
 ### Additional LLM-evaluation-related Variables (Staging Only)
 
@@ -67,10 +78,18 @@ Set these variables in your GitHub repository settings for each environment:
 | FUNCTION_NAME_LAMBDA_EVAL_DOCUMENT_INFERENCE | Eval document inference Lambda name | asap-pdf-document-inference-evaluation-staging |
 
 ### What Happens During Deployment
-Each successful deployment automatically:
-- Builds and pushes Rails app and Python Lambda components to ECR
-- Updates ECS task definitions and SSM version parameters
-- Updates Lambda function configurations
+The "Deploy to AWS" workflow (`.github/workflows/deploy.yml`) runs three jobs:
+
+1. **`determine_environment`** picks `staging` (for `dev`) or `prod` (for `main`), or the environment chosen in a manual run.
+2. **`build_app`** builds the Rails app image and pushes it to ECR, tagged with the commit SHA. It calls the shared [`ecr-build-push.yaml`](https://github.com/codeforamerica/github-actions/blob/main/.github/workflows/ecr-build-push.yaml) workflow, pinned to a commit SHA, which:
+   - Logs in to `dhi.io` with the Docker Hub secrets to pull the base images.
+   - Assumes `AWS_ROLE_ARN` to push to ECR.
+   - Fails if the tag already exists. The repository is also immutable.
+   - Pushes a single-platform image with no attestations, so Amazon Inspector can scan it.
+3. **`deploy`** runs after `build_app`:
+   - Builds and pushes the document inference Lambda image and updates the Lambda function.
+   - Sets the SSM version parameter (`/asap-pdf/<environment>/app/version`) to the commit SHA.
+   - Runs `tofu apply` in `terraform/config/<environment>`, which deploys that image to ECS.
 
 ## Important Notes
 - Staging and production use separate AWS accounts for complete isolation
