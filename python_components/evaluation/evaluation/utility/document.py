@@ -64,7 +64,10 @@ class EvaluationWrapperBase(ABC):
 
 
 def add_images_to_document(
-    document: Document, output_path: str, page_limit: int
+    document: Document,
+    output_path: str,
+    page_limit: int,
+    s3_bucket: str | None = None,
 ) -> None:
     path_obj = Path(document.url)
     file_name_stem = path_obj.stem
@@ -72,7 +75,12 @@ def add_images_to_document(
         file_name_stem += path_obj.suffix
     output_folder = f"{output_path}/{file_name_stem}"
     os.makedirs(output_folder, exist_ok=True)
-    get_file(document.url, output_folder)
+    if s3_bucket and document.s3_key:
+        boto3.client("s3").download_file(
+            s3_bucket, document.s3_key, f"{output_folder}/{path_obj.name}"
+        )
+    else:
+        get_file(document.url, output_folder)
     image_output = f"{output_folder}/images"
     os.makedirs(image_output, exist_ok=True)
     document.images = pdf_to_attachments(
