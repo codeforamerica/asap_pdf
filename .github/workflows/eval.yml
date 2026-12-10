@@ -14,7 +14,6 @@ on:
         description: Inference Model
         options:
           - gemini-3.5-flash-lite
-          - gemini-3.8-flash
           - gemini-4-hydrogen
           - gpt-5
           - gpt-5-mini
@@ -23,8 +22,6 @@ on:
         description: Evaluation Model
         options:
           - gemini-4-hydrogen
-          - gemini-4-neon
-          - gemini-4-carbon
       runs_per_document:
         description: 'Number of times generate evaluations per document'
         required: false

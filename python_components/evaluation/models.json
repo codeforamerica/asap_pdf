@@ -7,11 +7,5 @@
   },
   "gemini-4-hydrogen": {
     "key": "asap-pdf/{AWS_ENV}/GOOGLE_AI_KEY"
-  },
-  "gemini-4-neon": {
-    "key": "asap-pdf/{AWS_ENV}/GOOGLE_AI_KEY"
-  },
-  "gemini-4-carbon": {
-    "key": "asap-pdf/{AWS_ENV}/GOOGLE_AI_KEY"
   }
 }
