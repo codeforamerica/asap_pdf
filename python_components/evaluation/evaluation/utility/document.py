@@ -62,6 +62,25 @@ class EvaluationWrapperBase(ABC):
     def evaluate(self, document: Document) -> List[Result]:
         pass
 
+    def inference_duration_result(
+        self, document: Document, duration: float, inference: dict, **details
+    ) -> dict:
+        # Keep the token usage the inference Lambda reports, so cost per
+        # document can be compared across models.
+        details["usage"] = inference.get("usage")
+        return dict(
+            self.result_factory.new(
+                {
+                    "metric_name": "inference_duration",
+                    "metric_version": 0,
+                    "score": duration,
+                    "details": details,
+                    "file_name": document.file_name,
+                    "inference_model": self.inference_model_name,
+                }
+            )
+        )
+
 
 def add_images_to_document(
     document: Document,

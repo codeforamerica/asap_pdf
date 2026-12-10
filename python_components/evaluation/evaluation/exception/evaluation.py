@@ -53,19 +53,7 @@ class EvaluationWrapper(EvaluationWrapperBase):
         )
         duration = time.time() - start
 
-        output.append(
-            dict(
-                self.result_factory.new(
-                    {
-                        "metric_name": "inference_duration",
-                        "metric_version": 0,
-                        "score": duration,
-                        "file_name": document.file_name,
-                        "inference_model": self.inference_model_name,
-                    }
-                )
-            )
-        )
+        output.append(self.inference_duration_result(document, duration, result))
 
         logger.info("Exception check complete. Performing related evaluations.")
         document.ai_exception = result
