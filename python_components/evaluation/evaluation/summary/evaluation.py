@@ -33,16 +33,8 @@ class EvaluationWrapper(EvaluationWrapperBase):
         )
         duration = time.time() - start
         output.append(
-            dict(
-                self.result_factory.new(
-                    {
-                        "metric_name": "inference_duration",
-                        "metric_version": 0,
-                        "score": duration,
-                        "file_name": document.file_name,
-                        "inference_model": self.inference_model_name,
-                    }
-                )
+            self.inference_duration_result(
+                document, duration, result, summary=result["summary"]
             )
         )
         logger.info("Summarization complete. Performing related evaluations.")

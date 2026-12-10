@@ -54,20 +54,23 @@ def get_inference_for_document(
         "Content-Type": "application/json",
         "Accept": "application/json",
     }
+    payload_document = {
+        "title": document.file_name,
+        "id": "000",
+        "creation_date": document.created_date,
+        "purpose": document.category,
+        "url": document.url,
+    }
+    # Have the inference Lambda read the same pinned copy from S3. LocalStack
+    # doesn't hold the truthset, so local runs download from the URL.
+    if document.s3_key and not local_mode:
+        payload_document["s3_key"] = document.s3_key
     payload = json.dumps(
         {
             "inference_type": inference_type,
             "model_name": inference_model_name,
             "page_limit": page_number,
-            "documents": [
-                {
-                    "title": document.file_name,
-                    "id": "000",
-                    "creation_date": document.created_date,
-                    "purpose": document.category,
-                    "url": document.url,
-                }
-            ],
+            "documents": [payload_document],
         }
     )
     logger.info(payload)

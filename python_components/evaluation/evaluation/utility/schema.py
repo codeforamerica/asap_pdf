@@ -6,6 +6,7 @@ from pydantic import BaseModel
 class Document(BaseModel):
     file_name: str
     url: str
+    s3_key: Optional[str] = None
     category: str
     human_summary: Optional[str] = None
     ai_summary: Optional[str] = None

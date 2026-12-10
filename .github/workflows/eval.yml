@@ -13,17 +13,15 @@ on:
         type: choice
         description: Inference Model
         options:
-          - gemini-2.5-pro
-          - gemini-2.5-flash
-          - gemini-2.5-flash-lite
+          - gemini-3.5-flash-lite
+          - gemini-4-hydrogen
           - gpt-5
           - gpt-5-mini
       evaluation_model_name:
         type: choice
         description: Evaluation Model
         options:
-          - gemini-2.5-flash
-          - gemini-2.5-pro
+          - gemini-4-hydrogen
       runs_per_document:
         description: 'Number of times generate evaluations per document'
         required: false
