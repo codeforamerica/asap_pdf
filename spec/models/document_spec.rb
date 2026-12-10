@@ -105,4 +105,28 @@ RSpec.describe Document, type: :model do
       expect(captured[:asap_endpoint]).not_to include("attacker.example.com")
     end
   end
+
+  describe "inference models" do
+    let(:document) { create(:document) }
+    let(:captured) { [] }
+
+    before do
+      lambda_manager = instance_double(AwsLambdaManager)
+      allow(AwsLambdaManager).to receive(:new).and_return(lambda_manager)
+      allow(lambda_manager).to receive(:invoke_lambda!) do |payload|
+        captured << payload
+        double("response", body: {statusCode: 200, body: "ok"}.to_json)
+      end
+    end
+
+    it "requests summaries from gemini-3.5-flash-lite" do
+      document.inference_summary!
+      expect(captured.last[:model_name]).to eq("gemini-3.5-flash-lite")
+    end
+
+    it "requests exception checks from gemini-4-hydrogen" do
+      document.inference_recommendation!
+      expect(captured.last[:model_name]).to eq("gemini-4-hydrogen")
+    end
+  end
 end

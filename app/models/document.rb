@@ -201,7 +201,7 @@ class Document < ApplicationRecord
         api_host = callback_base_url
       end
       payload = {
-        model_name: "gemini-2.5-flash",
+        model_name: "gemini-3.5-flash-lite",
         documents: [{id: id, title: file_name, url: normalized_url, purpose: document_category}],
         page_limit: 7,
         inference_type: "summary",
@@ -234,7 +234,7 @@ class Document < ApplicationRecord
       api_host = callback_base_url
     end
     payload = {
-      model_name: "gemini-2.5-pro",
+      model_name: "gemini-4-hydrogen",
       documents: [{id: id, title: file_name, url: normalized_url, purpose: document_category, creation_date: creation_date}],
       page_limit: 7,
       inference_type: "exception",
