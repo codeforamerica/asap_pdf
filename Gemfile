@@ -69,3 +69,5 @@ gem "net-imap", ">= 0.6.4.1"
 gem "activestorage", ">= 8.1.4.1"
 
 gem "websocket-driver", ">= 0.8.2"
+
+gem "action_text-trix", ">= 2.1.20"
