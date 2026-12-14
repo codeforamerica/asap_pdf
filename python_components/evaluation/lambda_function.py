@@ -69,7 +69,10 @@ def handler(event, context):
                 f'Converting document to images "{document_dict["url"]}'
             )
             utility.document.add_images_to_document(
-                document_model, "/tmp/data", event["page_limit"]
+                document_model,
+                "/tmp/data",
+                event["page_limit"],
+                s3_bucket=None if local_mode else f"asap-pdf-{aws_env}-documents",
             )
             utility.helpers.logger.info(f"Created {len(document_model.images)}")
             if event["evaluation_component"] == "summary":

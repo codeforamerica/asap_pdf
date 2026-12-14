@@ -90,6 +90,13 @@ def get_file(url: str, output_path: str, wait_to_retry: int = 2) -> str:
     raise RuntimeError("Failed to download file with all strategies.")
 
 
+def get_s3_file(bucket: str, key: str, url: str, output_path: str) -> str:
+    # Name the file after its public URL, the same way get_file does.
+    local_path = f"{output_path}/{os.path.basename(url)}"
+    boto3.client("s3").download_file(bucket, key, local_path)
+    return local_path
+
+
 def pdf_to_attachments(
     pdf_path: str, output_path: str, page_limit: int, dpi=100
 ) -> list:

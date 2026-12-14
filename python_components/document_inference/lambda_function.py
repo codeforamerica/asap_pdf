@@ -6,6 +6,7 @@ from document_inference import helpers
 
 API_USER_NAME_SECRET = "asap-pdf/{AWS_ENV}/RAILS_API_USER"
 API_PASSWORD_SECRET = "asap-pdf/{AWS_ENV}/RAILS_API_PASSWORD"
+DOCUMENT_BUCKET = "asap-pdf-{AWS_ENV}-documents"
 
 
 def handler(event, context):
@@ -48,8 +49,17 @@ def handler(event, context):
         )
         for document in event["documents"]:
             helpers.logger.info(f"Attempting to fetch document: {document["url"]}")
-            # Download file locally.
-            local_path = helpers.get_file(document["url"], "/tmp/data")
+            # Download file locally. Evaluations send an S3 key for a pinned copy of
+            # the document; the prompt still uses the public URL.
+            if "s3_key" in document:
+                local_path = helpers.get_s3_file(
+                    DOCUMENT_BUCKET.format(AWS_ENV=aws_env),
+                    document["s3_key"],
+                    document["url"],
+                    "/tmp/data",
+                )
+            else:
+                local_path = helpers.get_file(document["url"], "/tmp/data")
             helpers.logger.info(f"Performing inference with {event['model_name']}...")
             if event["inference_type"] == "exception":
                 response = helpers.document_inference_recommendation(
