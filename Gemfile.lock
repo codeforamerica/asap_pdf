@@ -149,7 +149,7 @@ GEM
       railties (>= 6.0.0)
     csv (3.3.7)
     date (3.6.0)
-    debug (1.11.1)
+    debug (1.11.2)
       irb (~> 1.10)
       reline (>= 0.3.8)
     devise (5.0.4)
@@ -521,7 +521,7 @@ DEPENDENCIES
   chartkick
   cssbundling-rails (~> 1.4.3)
   csv
-  debug
+  debug (>= 1.11.2)
   devise (~> 5.0)
   dockerfile-rails (>= 1.7.9)
   dotenv-rails (~> 3.1)
