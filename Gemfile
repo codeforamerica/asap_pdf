@@ -25,7 +25,7 @@ gem "activerecord-session_store"
 
 group :development, :test do
   gem "brakeman", "~> 8.1", require: false
-  gem "debug", platforms: %i[mri windows], require: "debug/prelude"
+  gem "debug", '>= 1.11.2', platforms: %i[mri windows], require: "debug/prelude"
   gem "dotenv-rails", "~> 3.1"
   gem "standard"
 end
