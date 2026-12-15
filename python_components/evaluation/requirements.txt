@@ -5,7 +5,7 @@ boto3==1.38.3
 coverage==7.8.2
 deepeval==3.3.6
 dotenv==0.9.9
-evaluate==0.4.3
+evaluate==0.4.6
 google-api-python-client==2.171.0
 google-auth-oauthlib==1.2.2
 inflect==7.3.1

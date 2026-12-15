@@ -25,7 +25,7 @@ gem "activerecord-session_store"
 
 group :development, :test do
   gem "brakeman", "~> 8.1", require: false
-  gem "debug", platforms: %i[mri windows], require: "debug/prelude"
+  gem "debug", ">= 1.11.2", platforms: %i[mri windows], require: "debug/prelude"
   gem "dotenv-rails", "~> 3.1"
   gem "standard"
 end
@@ -53,7 +53,7 @@ group :test do
 end
 
 gem "bcrypt", "~> 3.1"
-gem "aws-sdk-s3", "~> 1.245"  # For S3 versioning support
+gem "aws-sdk-s3", "~> 1.247"  # For S3 versioning support
 gem "aws-sdk-secretsmanager"
 gem "aws-sdk-lambda"
 gem "aws-sigv4"
@@ -69,3 +69,5 @@ gem "net-imap", ">= 0.6.4.1"
 gem "activestorage", ">= 8.1.4.1"
 
 gem "websocket-driver", ">= 0.8.2"
+
+gem "action_text-trix", ">= 2.1.20"

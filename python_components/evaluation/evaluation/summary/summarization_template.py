@@ -28,7 +28,9 @@ class MLLMSummarizationTemplate:
             JSON:
             """
         else:
-            return f"""Based on the list of close-ended 'yes' or 'no' questions, generate a JSON with key 'answers', which is a list of strings that determines whether the provided images contain sufficient information to answer EACH question.
+            # Attach the images to the prompt. Interpolating them into the text
+            # only gives the judge their string form, not the document.
+            prompt = f"""Based on the list of close-ended 'yes' or 'no' questions, generate a JSON with key 'answers', which is a list of strings that determines whether the provided images contain sufficient information to answer EACH question.
             Answers should STRICTLY be either 'yes' or 'no'.
             Answer 'no' if the provided text does not contain enough information to answer the question.
             **
@@ -47,14 +49,12 @@ class MLLMSummarizationTemplate:
             The length of 'answers' SHOULD BE STRICTLY EQUAL to that of questions.
             ===== END OF EXAMPLE ======
 
-            Text:
-            {input}
-
             Questions:
             {questions}
 
             JSON:
             """
+            return [prompt] + list(input)
 
     @staticmethod
     def generate_questions(n):

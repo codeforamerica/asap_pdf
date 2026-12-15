@@ -26,11 +26,19 @@ jobs:
         python -m pip install --upgrade pip
         if [ -f ./python_components/ci/requirements.txt ]; then pip install -r ./python_components/ci/requirements.txt; fi
         pip install python_components/evaluation
-        pip install python_components/document_inference
         python -m spacy download en_core_web_sm
     - name: Run Linting
       run: |
         ./python_components/ci/scripts/ci_run_linting.sh "./python_components/."
     - name: Run Tests
       run: |
-        pytest python_components/ -W ignore::DeprecationWarning
+        pytest python_components/ --ignore=python_components/document_inference -W ignore::DeprecationWarning
+    # Document inference runs in its own environment, installed the same way as
+    # its Lambda image, so its dependencies don't have to resolve alongside the
+    # other components'.
+    - name: Run Document Inference Tests
+      run: |
+        python -m venv /tmp/document_inference
+        /tmp/document_inference/bin/pip install python_components/document_inference
+        /tmp/document_inference/bin/pip install -r python_components/document_inference/requirements.txt pytest pytest-httpserver==1.1.3
+        /tmp/document_inference/bin/pytest python_components/document_inference -W ignore::DeprecationWarning
