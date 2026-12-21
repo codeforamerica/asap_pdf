@@ -28,6 +28,7 @@ class AwsLocalSecretManager
   end
 
   def set_secret!(secret_name, value)
+    return if value.blank?
     if !secret_exists?(secret_name)
       @secret_manager.create_secret({
         name: secret_name,
