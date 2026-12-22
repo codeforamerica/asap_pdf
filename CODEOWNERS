@@ -1,1 +1,3 @@
-* @lkacenja @allisonmorgan
+# Vulnerability findings route to the first team on the last matching rule.
+# Keep the owning team first; individual owners do not route.
+* @codeforamerica/ai-studio-maintainers @lkacenja @allisonmorgan
